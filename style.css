@@ -1,0 +1,263 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #000;
+  overflow: hidden;
+  font-family: 'Arial', 'Segoe UI', sans-serif;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game-container {
+  position: fixed;
+  inset: 0;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  background: #0a0a12;
+}
+
+/* ===== HUD ===== */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.hud-left { display: flex; flex-direction: column; gap: 8px; }
+
+.hp-bar {
+  width: 240px; height: 20px;
+  background: rgba(0,0,0,0.65);
+  border: 2px solid #e74c3c;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #c0392b, #e74c3c, #ff6b6b);
+  transition: width 0.2s ease;
+  width: 100%;
+  border-radius: 8px;
+}
+
+.weapon-info {
+  display: flex; gap: 12px;
+  background: rgba(0,0,0,0.65);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  backdrop-filter: blur(4px);
+}
+
+#weapon-name { color: #f39c12; font-weight: bold; }
+#ammo { color: #fff; font-family: 'Courier New', monospace; font-size: 16px; }
+
+.ammo-bar {
+  width: 240px; height: 5px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+#ammo-fill {
+  height: 100%;
+  background: #f39c12;
+  transition: width 0.08s linear;
+  width: 100%;
+  border-radius: 3px;
+}
+
+.hud-center {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.65);
+  padding: 8px 22px;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: bold;
+  color: #f39c12;
+  text-shadow: 0 0 10px rgba(243,156,18,0.5);
+  backdrop-filter: blur(4px);
+}
+
+.hud-right {
+  background: rgba(0,0,0,0.65);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 16px;
+  backdrop-filter: blur(4px);
+}
+
+#enemies-left { color: #e74c3c; font-weight: bold; font-size: 20px; }
+
+/* ===== OVERLAY ===== */
+#overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 5, 20, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+#overlay.hidden { display: none; }
+
+#overlay-content {
+  max-width: 1000px;
+  width: 100%;
+  text-align: center;
+}
+
+#overlay h1 {
+  font-size: 64px;
+  color: #e74c3c;
+  text-shadow: 0 0 25px #e74c3c, 0 0 60px #ff6b6b, 0 4px 0 #8b1a1a;
+  margin-bottom: 8px;
+  letter-spacing: 6px;
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 25px #e74c3c, 0 0 60px #ff6b6b, 0 4px 0 #8b1a1a; }
+  to   { text-shadow: 0 0 40px #e74c3c, 0 0 90px #ff6b6b, 0 4px 0 #8b1a1a; }
+}
+
+.subtitle {
+  font-size: 22px;
+  color: #f39c12;
+  margin-bottom: 28px;
+}
+
+.masks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+@media (max-width: 900px) { .masks { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .masks { grid-template-columns: 1fr; } }
+
+.mask-card {
+  background: rgba(255,255,255,0.05);
+  border: 2px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.mask-card:hover {
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-3px);
+  border-color: rgba(243,156,18,0.5);
+}
+
+.mask-card.selected {
+  border-color: #e74c3c;
+  background: rgba(231,76,60,0.18);
+  box-shadow: 0 0 25px rgba(231,76,60,0.6);
+  transform: translateY(-3px);
+}
+
+.mask-icon {
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 3px solid rgba(0,0,0,0.5);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.mask-face {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  position: relative;
+}
+
+.mask-face::before, .mask-face::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  width: 5px; height: 5px;
+  background: #000;
+  border-radius: 50%;
+}
+
+.mask-face::before { left: 7px; }
+.mask-face::after { right: 7px; }
+
+.mask-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  color: #f39c12;
+}
+
+.mask-desc {
+  font-size: 13px;
+  color: #bbb;
+  margin-bottom: 8px;
+  min-height: 36px;
+  line-height: 1.3;
+}
+
+.mask-stats {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 14px;
+  color: #fff;
+}
+
+.mask-stats span { background: rgba(0,0,0,0.4); padding: 3px 10px; border-radius: 6px; }
+
+.start-btn {
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  color: #fff;
+  border: none;
+  padding: 15px 50px;
+  font-size: 22px;
+  font-weight: bold;
+  border-radius: 10px;
+  cursor: pointer;
+  letter-spacing: 3px;
+  transition: all 0.15s ease;
+  box-shadow: 0 5px 0 #8b1a1a;
+  margin: 6px;
+  font-family: inherit;
+}
+
+.start-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #8b1a1a; }
+.start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #8b1a1a; }
+
+.start-btn.secondary {
+  background: linear-gradient(135deg, #555, #333);
+  box-shadow: 0 5px 0 #1a1a1a;
+  padding: 12px 34px;
+  font-size: 18px;
+}
+
+.start-btn.secondary:hover { box-shadow: 0 7px 0 #1a1a1a; }
+
+.hidden { display: none !important; }

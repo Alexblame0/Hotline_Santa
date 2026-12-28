@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодний Шутер</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game-container">
+  <canvas id="canvas"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="hp-bar"><div id="hp-fill"></div></div>
+      <div class="weapon-info">
+        <span id="weapon-name">Пистолет</span>
+        <span id="ammo">12 / 12</span>
+      </div>
+      <div class="ammo-bar"><div id="ammo-fill"></div></div>
+    </div>
+    <div class="hud-center">
+      <div id="level-name">Уровень 1</div>
+    </div>
+    <div class="hud-right">
+      Врагов: <span id="enemies-left">0</span>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <div id="overlay-content"></div>
+  </div>
+</div>
+<script src="something.js"></script>
+</body>
+</html>
